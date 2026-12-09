@@ -1,0 +1,14 @@
+/artifacts/
+/bridge/out/
+/bridge/bin/
+/bridge/obj/
+/test-results-latest.txt
+/docs/*
+!/docs/成长与构筑指南.md
+!/docs/命理接入.md
+!/docs/美术规范.md
+!/docs/奇遇接入规则.md
+/node_modules/
+.env
+.env.*
+*.log

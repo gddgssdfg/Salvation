@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Game} from '../src/core.js';
+function arrive(){const g=new Game();const a=g.landmarks.find(l=>l.kind==='altar');Object.assign(g.player,{x:a.x,y:a.y});assert.equal(g.interact(),false);g.time=90;assert.equal(g.interact(),true);return g;}
+for(const [roll,prizes] of [[0,0],[.4,1],[.85,1]])test('抽签边界 '+roll,()=>{const g=arrive();g.player.mp=19;assert.equal(g.chooseEncounter('spin'),false);g.player.mp=20;g.rng=()=>roll;assert.ok(g.chooseEncounter('spin'));assert.equal(g.player.mp,0);assert.equal(g.encounterResult.changes.length,1+prizes);assert.equal(g.chooseEncounter('spin'),false);g.closeEncounter();assert.equal(g.interact(),false);});
+test('保底免费且新局重新开盘',()=>{const g=arrive();g.player.mp=0;const n=g.player.betel;assert.ok(g.chooseEncounter('safe'));assert.equal(g.player.betel,n+1);assert.equal(arrive().activeEncounter.completed,false);});

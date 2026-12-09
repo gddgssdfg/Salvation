@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Game,emptySave} from '../src/core.js';
+const step=(g,n)=>{for(let i=0;i<n;i++)g.update(.05);};
+function setup(){const g=new Game(emptySave(),()=>.5,{chapter:'liver'});g.spawnClock=999;const e=g.spawn('elite');Object.assign(e,{x:1900,y:800,warmup:0,speed:0});Object.assign(g.player,{x:2200,y:800});g.updateExploration();return {g,e};}
+test('结石预警后冲撞460像素，不穿过玩家漏判且仅伤一次',()=>{const {g,e}=setup();assert.equal(e.stoneElite,true);g.update(.05);step(g,17);assert.equal(e.x,1900);assert.equal(g.player.hp,100);step(g,10);assert.ok(Math.abs(e.x-2360)<1e-6);assert.equal(g.player.hp,78);step(g,10);assert.equal(g.player.hp,78);});
+test('冲撞暂停冻结、死亡停止，第二精英仍为水蛊',()=>{const {g,e}=setup();g.update(.05);step(g,20);const x=e.x,age=e.chargeCast.age;g.phase='paused';step(g,10);assert.equal(e.x,x);assert.equal(e.chargeCast.age,age);g.phase='playing';e.hp=0;g.update(.05);assert.equal(e.x,x);assert.equal(g.enemies.includes(e),false);assert.equal(g.spawn('elite').waterElite,true);});

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Game,emptySave} from '../src/core.js';
+const step=(g,n)=>{for(let i=0;i<n;i++)g.update(.05);};
+function setup(){const g=new Game(emptySave(),()=>.5,{chapter:'liver'});g.spawnClock=999;g.spawn('elite');g.enemies=[];const e=g.spawn('elite');Object.assign(e,{x:1900,y:800,warmup:0,speed:0});Object.assign(g.player,{x:2200,y:800});g.updateExploration();return {g,e};}
+test('第二精英为水蛊，横扫预警后只命中一次',()=>{const {g,e}=setup();assert.equal(e.waterElite,true);g.update(.05);step(g,15);assert.equal(g.player.hp,100);step(g,8);assert.equal(g.player.hp,84);step(g,7);assert.equal(g.player.hp,84);});
+test('锁定后绕后避开，暂停冻结，死亡取消',()=>{const {g,e}=setup();g.update(.05);step(g,11);const angle=e.eliteCast.angle;g.phase='paused';const age=e.eliteCast.age;step(g,20);assert.equal(e.eliteCast.age,age);g.phase='playing';g.player.x=1800;step(g,10);assert.equal(e.eliteCast.angle,angle);assert.equal(g.player.hp,100);e.hp=0;step(g,1);assert.equal(g.enemies.includes(e),false);});
